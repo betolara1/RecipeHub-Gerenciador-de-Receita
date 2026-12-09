@@ -1,172 +1,132 @@
-# 📱 RecipeHub - Gerenciador de Receitas
+<div align="center">
+
+# 🍲 RecipeHub
+
+**App de receitas para desktop e Android, feito em Python com KivyMD e SQLite. Funciona offline.**
 
 [![CI RecipeHub](https://github.com/betolara1/RecipeHub-Gerenciador-de-Receita/actions/workflows/ci.yml/badge.svg)](https://github.com/betolara1/RecipeHub-Gerenciador-de-Receita/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Kivy](https://img.shields.io/badge/KivyMD-191A1B?style=flat-square&logo=kivy&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-## � Objetivo e Problema
+</div>
 
-O **RecipeHub** é um aplicativo mobile desenvolvido para digitalizar e gerenciar receitas culinárias. 
-**O problema resolvido:** A substituição dos antigos e frágeis cadernos de receitas físicos por uma solução digital, centralizada e de acesso *offline*. Ele permite que usuários armazenem, busquem e acompanhem suas receitas favoritas diretamente do smartphone ou computador, sem necessidade de conexão com a internet.
+---
 
-> *Nota: Este foi o meu primeiro projeto em Python e tem um valor sentimental enorme por marcar meu início na programação. Comecei ele em dez 2021 e terminei em março 2022.*
+## 📌 Sobre o projeto
+
+O **RecipeHub** troca o caderno de receitas por um app que roda **sem internet**: as receitas ficam num banco SQLite no próprio aparelho, organizadas em 10 categorias, com interface Material Design.
+
+> 💛 **Meu primeiro projeto em Python** (dez/2021 a mar/2022). Em 2026 voltei a ele para adicionar testes automatizados, CI no GitHub Actions e Docker, mantendo o código original como registro da minha evolução.
+
+---
+
+## 📸 Demonstração
+
+| Tela inicial | Cadastro de receita |
+|---|---|
+| <img src="images/inicio.png" width="300" /> | <img src="images/cadastro.png" width="300" /> |
+
+---
+
+## ✨ Funcionalidades
+
+- **10 categorias:** bebidas, doces, carnes, lanches, massas, peixes, especiais, saladas, sobremesas e sopas.
+- **CRUD completo:** adicionar, ver, editar e excluir receitas (nome, descrição, ingredientes e modo de preparo).
+- **Abas por categoria** com a lista das receitas.
+- **Temas de cor** salvos entre uma sessão e outra.
+- **Português e inglês**, com troca de idioma nas configurações.
+- **100% offline**, com SQLite local.
 
 ---
 
 ## 🏗️ Arquitetura
 
-O sistema segue uma arquitetura baseada em eventos via KivyMD (Frontend) conectando-se diretamente a uma base de dados SQLite (Armazenamento Local) sem necessidade de uma API web intermediária.
-
 ```mermaid
-graph TD;
-    User([Usuário]) -->|Interage| UI[Interface Gráfica <br> KivyMD]
-    UI -->|Dispara callbacks| Controller[Controlador <br> main.py]
-    Controller <-->|CRUD de Receitas| DB[(Armazenamento Local <br> SQLite)]
+graph LR
+    U([Usuário]) --> UI[Telas KivyMD<br/>abas · formulários · opções]
+    UI --> APP[main.py<br/>classe Aplicativo]
+    APP <-->|SQL| DB[(SQLite<br/>1 tabela por categoria + config)]
 ```
+
+| Decisão | Por quê |
+|---|---|
+| **KivyMD** | Uma única base de código para desktop e Android, com componentes Material |
+| **SQLite local** | Funciona sem internet e sem servidor |
+| **Tabela de configuração** | Guarda o tema e o idioma escolhidos |
 
 ---
 
-## 🚀 Como Rodar
+## 🛠️ Tecnologias
 
-Você pode executar a aplicação de forma nativa ou utilizar o Docker para isolamento e testes.
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | Python |
+| Interface | Kivy 2.3 · KivyMD |
+| Banco | SQLite |
+| Testes | Pytest |
+| CI / Infra | GitHub Actions (flake8 + pytest) · Docker |
 
-### Pré-requisitos
-- Python 3.7+ (Recomendado 3.9)
-- SQLite3
-- [Docker](https://www.docker.com/) (Opcional, para testes integrados)
+---
 
-### Ambiente de Desenvolvimento (Dev/Nativo)
+## 🚀 Como executar
 
-1. Clone o repositório:
 ```bash
 git clone https://github.com/betolara1/RecipeHub-Gerenciador-de-Receita.git
 cd RecipeHub-Gerenciador-de-Receita
-```
-
-2. Crie e ative um ambiente virtual (recomendado):
-```bash
 python -m venv venv
-
-# Windows:
-venv\Scripts\activate
-
-# Linux/Mac:
-source venv/bin/activate
-```
-
-3. Instale as dependências:
-```bash
+venv\Scripts\activate          # Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
-```
-
-4. Execute o aplicativo:
-```bash
 python main.py
 ```
 
-### � Docker (Testes e Isolamento)
+---
 
-Aplicações puramente nativas/GUI exigem configurações avançadas de display via DockerX11, sendo assim, a infraestrutura Docker aqui foi arquitetada visando facilitar e isolar a execução dos pipelines de **testes automatizados**.
+## 🧪 Testes e CI
 
-Para rodar os testes sem sujar sua máquina host usando Docker:
+5 testes com **Pytest**: criação das tabelas, número de categorias iniciais, inserção no banco, cores do tema e idioma inicial. Os testes usam um banco temporário, sem tocar no banco do app.
 
 ```bash
-# 1. Faça o build da imagem
-docker build -t recipehub .
-
-# 2. Rode o container em modo interativo passando o pytest
-docker run --rm -it recipehub bash -c "pytest tests/"
-```
-
----
-
-## 💻 Exemplos de Uso (Fluxo de Dados Internos)
-
-Como se trata de um app local, o fluxo tradicional de "Request/Response" (típico de REST) é traduzido em interações locais e diretas ao banco de dados SQLite. 
-
-**Salvar uma nova receita** (Insert na Base)
-```python
-# Dados capturados da UI
-categoria_alvo = "SOPAS"
-receita = {
-    "name": "Sopa de Ervilha", 
-    "desc": "Sopa cremosa quentinha", 
-    "ingred": "Ervilha, Bacon, Cebola, Água", 
-    "prep": "Cozinhar tudo na pressão por 40 mins."
-}
-
-# Código executado em background
-cursor.execute(
-    "INSERT INTO SOPAS VALUES (:id, :name, :desc, :ingred, :prep)", 
-    receita
-)
-db.commit()
-```
-
-**Listar receitas de Doces** (Consulta SQL - Query)
-```python
-cursor.execute("SELECT * FROM DOCES")
-receitas = cursor.fetchall()
-# A resposta renderiza ListView items da tela principal
-```
-
----
-
-## � Telas do Aplicativo (UI)
-
-A UI foca nas diretrizes e componentes minimalistas do KivyMD.
-
-| Tela de Categorias e Início | Formulário de Receitas |
-| :---: | :---: |
-| <img src="images/inicio.png" width="300" /> | <img src="images/cadastro.png" width="300" /> |
-
----
-
-## 🧪 Testes
-
-Mesmo sendo um projeto focado na UI e feito inicialmente como primeiro contato, introduzimos testes fundamentais. Temos implementados de **5 a 10 testes essenciais**, valendo-se do framework `pytest`. 
-
-Os testes envolvem, primariamente:
-- Verificação de criação e setup de banco SQLite mockados.
-- Checagem da integridade das 10 tabelas de categorias de alimentos.
-- Estados iniciais da aplicação UI e das cores de layout.
-- Validação do fluxo de montagem de query de `INSERT`.
-
-**Como rodar manualmente:**
-```bash
-# Certifique-se de ter instalado o pytest
-pip install pytest
 pytest tests/ -v
+
+# ou isolado no Docker
+docker build -t recipehub .
+docker run --rm recipehub pytest tests/
+```
+
+A cada push e pull request o **GitHub Actions** roda o lint (flake8) e os testes.
+
+---
+
+## 📂 Estrutura
+
+```
+├── main.py              # telas, navegação e acesso ao banco
+├── recipeDB.db          # banco SQLite de exemplo
+├── tests/test_main.py   # testes Pytest
+├── images/              # prints
+├── Dockerfile           # ambiente de testes
+└── .github/workflows/   # CI
 ```
 
 ---
 
-## ⚙️ GitHub Actions (CI)
+## 🗺️ O que eu faria diferente hoje
 
-O sistema conta com um Workflow pré-configurado `.github/workflows/ci.yml`.
+Olhando para o meu primeiro código, estes são os pontos que eu refatoraria:
 
-A cada **Push** e **Pull Request** para a branch principal (`main`/`master`), o bot do GitHub irá:
-1. Fazer o setup do Python 3.9 na máquina em nuvem do GitHub (`ubuntu-latest`).
-2. Fazer cache e instalar o backend/requirements.
-3. Checar a sintaxe e formatação via **Lint (flake8)**.
-4. Validar os novos códigos em C.I através da **rodada de Testes Automatizados (pytest)**.
-
-Com isso garantimos a confiabilidade das implementações contínuas por qualquer contribuidor.
+- [ ] **Uma tabela `receitas` com coluna `categoria`**, em vez de uma tabela por categoria
+- [ ] **Consultas parametrizadas** em todos os comandos SQL (hoje algumas concatenam strings)
+- [ ] Separar o `main.py` em telas, repositório e serviços
+- [ ] Gerar o APK com Buildozer e publicar como release
 
 ---
 
-## 🤝 Contribuições
+## 👨‍💻 Autor
 
-Quer ajudar a melhorar o RecipeHub?
-1. Faça um Fork do projeto
-2. Crie uma branch para a nova funcionalidade (`git checkout -b feature/NovaFeature`)
-3. Commit suas alterações (`git commit -m 'feat: adicionando X novidade'`)
-4. Faça o Push para a branch raiz (`git push origin feature/NovaFeature`)
-5. Abra um **Pull Request** para discussão
+**Roberto Kantovitz Lara**, desenvolvedor Java Full Stack
+[LinkedIn](https://www.linkedin.com/in/robertokantovitzlara) · [GitHub](https://github.com/betolara1)
 
----
-
-## 📄 Licença
-
-Este projeto é desenvolvido livre sob a licença **MIT**. Veja `LICENSE` para detalhes.
-
----
-Feito com ☕ e Python por [Roberto Lara (betolara1)](https://github.com/betolara1).
+Distribuído sob a licença [MIT](LICENSE).
