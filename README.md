@@ -113,8 +113,6 @@ A cada push e pull request o **GitHub Actions** roda o lint (flake8) e os testes
 
 ---
 
----
-
 ## 👨‍💻 Autor
 
 **Roberto Kantovitz Lara**, desenvolvedor Java Full Stack
