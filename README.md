@@ -113,15 +113,6 @@ A cada push e pull request o **GitHub Actions** roda o lint (flake8) e os testes
 
 ---
 
-## 🗺️ O que eu faria diferente hoje
-
-Olhando para o meu primeiro código, estes são os pontos que eu refatoraria:
-
-- [ ] **Uma tabela `receitas` com coluna `categoria`**, em vez de uma tabela por categoria
-- [ ] **Consultas parametrizadas** em todos os comandos SQL (hoje algumas concatenam strings)
-- [ ] Separar o `main.py` em telas, repositório e serviços
-- [ ] Gerar o APK com Buildozer e publicar como release
-
 ---
 
 ## 👨‍💻 Autor
